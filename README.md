@@ -6,7 +6,14 @@ To get the app running in your machine
 
 ```bash
 . .source
-uvicorn 'app:app'  --host=0.0.0.0 --port=3001
+python app.py
+```
+
+The port is read from `PORT` in `.env` (default 3001):
+
+```bash
+# .env
+export PORT=3001
 ```
 
 To get the app running in docker

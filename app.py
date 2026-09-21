@@ -36,3 +36,12 @@ async def process_file(file: Annotated[bytes, File()]):
 
     print("<file")
     return FileResponse(output_path, media_type='image/png')
+
+if __name__ == "__main__":
+    import uvicorn
+    from dotenv import load_dotenv
+
+    # The port comes from .env beside this file, so every instance on a host
+    # can run the same command and still listen on its own port.
+    load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "3001")))
