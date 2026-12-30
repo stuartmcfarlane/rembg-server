@@ -3,12 +3,16 @@ from fastapi import FastAPI, UploadFile, File
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.encoders import jsonable_encoder
 import base64
-from rembg import remove
+from rembg import new_session, remove
 import os
 
 app = FastAPI()
 
 UPLOAD_DIR = r"./data"
+
+# Named rather than left to rembg, whose default moved from u2net to bria-rmbg:
+# a 1 GB model with different results.
+MODEL = "u2net"
 
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
@@ -31,7 +35,7 @@ async def process_file(file: Annotated[bytes, File()]):
     with open(input_path, 'rb') as i:
         with open(output_path, 'wb') as o:
             input = i.read()
-            output = remove(input)
+            output = remove(input, session=new_session(MODEL))
             o.write(output)
 
     print("<file")
@@ -44,4 +48,7 @@ if __name__ == "__main__":
     # The port comes from .env beside this file, so every instance on a host
     # can run the same command and still listen on its own port.
     load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "3001")))
+
+    # Loopback only: there is no authentication here, and the one caller,
+    # image-bucket, runs on the same host.
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", "3001")))

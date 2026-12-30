@@ -1,0 +1,10 @@
+# What app.py asks for. requirements.txt is resolved from this and is what gets
+# installed -- see "Updating the dependencies" in README.md.
+fastapi[standard]==0.168.1
+rembg
+onnxruntime
+python-dotenv
+
+# Not used directly, but it is what opens the uploaded files: older ones have
+# memory corruption bugs a crafted image can reach.
+pillow>=13.0.0
